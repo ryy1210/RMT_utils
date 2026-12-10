@@ -1,5 +1,9 @@
 # RMT_utils
 
+## Codexへの研究引き継ぎ
+
+共通の作業規則は[AGENTS.md](AGENTS.md)にまとめています。[研究背景](docs/research/context.md)、[現状と未完了事項](docs/research/status.md)、[コード・実験対応表](docs/research/experiment_map.md)、[引き継ぎ手順](docs/research/handoff.md)を参照してください。文書には確認日と出典を付け、保存結果の観察と未検証の計画を区別しています。
+
 学習済みニューラルネットワークの重み行列をランダム行列理論（RMT）で解析し、低ランク近似（LRA）・pruning・LoRAによる回復を実験するための関数集です。主な利用先はColabのLlama-3.2-3BとGemma-3-4Bの実験ノートです。
 
 2026-09-19の修正は、コミット`2959f275bd21a2e0e631a12b693ccb5f15c75f78`を基にしています。変更箇所には日本語の`# 修正:`、`# 高速化:`コメントを置いています。詳細は[変更記録](CHANGES.md)を参照してください。
