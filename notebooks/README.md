@@ -25,11 +25,19 @@
 |10|[KS変化とPPLの関連](10_bulkks_ppl_association.ipynb)|保存済みbulkKSと単一行列LRAの結果を結合|CPU|
 |11|[10群削除の実験](11_de_decile_module_pruning.ipynb)|モジュール別に特異値を10群に分け、DE前後で削除。Llama/Gemma対応|GPU|
 |11_1|[Llamaの10群分析](experiments/11_1_llama_decile_analysis.ipynb)|11の保存済みLlama結果|CPU|
-|11_1（追加検証）|[西川氏条件のPPL・Gemma Q/K設定グリッド](11_1_gemma_qk_ppl_settings_grid.ipynb)|両モデル未圧縮→Gemma Q/K全10群。48評価設定、段階実行・再開対応。[ガイド](../docs/ppl_settings_grid.md)|GPU（本番未実行）|
-|12|[全10群削除とLoRAの順序 × DE](12_de_decile_finetune_order.ipynb)|WikiText-2で削除→学習／学習→削除を比較。MODEL_KEYでLlama/Gemmaを1つ選択|GPU（本番未実行）|
+|11_1（追加検証）|[西川氏条件のPPL・Gemma Q/K設定グリッド](11_1_gemma_qk_ppl_settings_grid.ipynb)|両モデル未圧縮→Gemma Q/K全10群。48評価設定、段階実行・再開対応。[ガイド](../docs/ppl_settings_grid.md)|GPU|
+|11_2|[重複窓PPLによる10群削除](11_2_staats_sliding_decile_ppl.ipynb)|sliding window PPLによるベースライン・10群削除実験|GPU|
+|12|[全10群削除とLoRAの順序 × DE](12_de_decile_finetune_order.ipynb)|WikiText-2で削除→学習／学習→削除を比較。MODEL_KEYでLlama/Gemmaを1つ選択。[ガイド](../docs/decile_finetune_order.md)|GPU|
+|13|[論文用PPLの統一再評価](13_paper_ppl_2048_bos.ipynb)|WikiText-2（2048・各ブロックBOS）での統一再評価|GPU|
+|14（C4）|[C4での論文用PPL再評価](14_paper_c4_ppl_2048_bos.ipynb)|C4（2048・各ブロックBOS）での統一再評価|GPU|
+|14（LoRA）|[Alpha-rank LoRA（種類別配分）](alpha_rank_lora/14_alpha_rank_lora.ipynb)|静的・モジュール種類別の線形ランク配分|GPU|
+|15|[Alpha-rank LoRA（Qwen2.5-0.5B × E2E）](alpha_rank_lora/15_alpha_rank_lora_qwen_e2e.ipynb)|小型モデルでのUNIFORM / ALLOCATION比較|GPU|
+|16|[Alpha-rank LoRA（全行列配分）](alpha_rank_lora/16_alpha_rank_lora_global_qwen_e2e.ipynb)|全対象行列でのα線形ランク配分（Qwen2.5-0.5B × E2E）|GPU|
+|17|[α順LRA × DE × Alpha-rank LoRA](alpha_rank_lora/17_alpha_lra_rank_lora_qwen_e2e.ipynb)|α昇順LRA後のAlpha-rank LoRA（2026-12-05再開処理修正版。旧版は[archive](archive/17_alpha_lra_rank_lora_qwen_e2e_old.ipynb)）|GPU|
 
 ## その他
 
+- 研究背景・進捗・全体対応表：[docs/research/experiment_map.md](../docs/research/experiment_map.md)
 - 12の実行・保存・検証範囲：[実行ガイド](../docs/decile_finetune_order.md)
 
 - [bulkKS共通診断](bulk_ks_diagnostics.ipynb)

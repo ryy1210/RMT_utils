@@ -6,6 +6,7 @@ cache/
 Checkpoints/
 lora-alpaca/
 .venv/
+.venv*/
 .migration-backup/
 .ipynb_checkpoints/
 outputs/

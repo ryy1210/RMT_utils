@@ -3,7 +3,7 @@
 更新日：2026-12-10（JST）。この日付は引き継ぎ文書の作成日であり、実験実行日ではない。
 
 ## 根拠の区分
-- **リポジトリ確認**：mainのcommit `07dc42e85cd89813f34fe3b213702ed11aac1d0e` のファイル一覧・README・実行ガイドを確認。
+- **リポジトリ確認**：mainのcommit `07dc42e85cd89813f34fe3b213702ed11aac1d0e` に加え、後続commit `78bb0a8` / `fcce6a3` で追加されたnotebook（14 C4版およびAlpha-rank LoRA 15〜17）を確認。
 - **保存資料確認**：既存の卒論・スライド成果物の下記ファイルを読んだ。数値の元CSVからの再集計は今回未実施。
 - **会話由来**：過去のユーザー指示・経緯。実行完了の証拠としては扱わない。
 
@@ -40,7 +40,7 @@ C4共通50行列ではDEによる悪化軽減、未圧縮LoRAはWikiText-2で改
 
 ## 次の作業の候補
 以下は引き継ぎ候補であり、この文書だけを根拠に自動実行しない。
-1. 外部にある15〜17の最新版コードと結果を対応づけ、ハッシュ・出自・環境別の実験台帳を作る。
+1. リポジトリに追加済みの14（C4版）・15〜17のnotebookコードと外部保存結果（Drive等）を対応づけ、ハッシュ・出自・環境別の実験台帳を作る。
 2. 17の保存済み条件と計画条件を照合して未完了一覧を確定する。
 3. C4未完了条件の優先順位を、最新の論文/発表方針に照らして決める。
 4. ViTの過去結果と修正後コードの差分を整理する。
@@ -57,3 +57,21 @@ C4共通50行列ではDEによる悪化軽減、未圧縮LoRAはWikiText-2で改
 | 過去の会話要約 | 方針、15/16の経緯、実験計画 | この文書に必要部分を転記。独立検証なし |
 
 外部資料の探索先として会話で示された場所はDriveのTUS/卒論関連、TUS/卒論発表、hashiguchi/codes/prog_own。これらの最新Drive ID・最新版との一致は今回未確認。以前の作業環境の絶対パスを別マシンで有効だと仮定しない。
+
+## 作業記録
+
+### 2026-12-10 引き継ぎパッチ適用とリポジトリ整理
+- 目的：`research_handoff_20261210` の引き継ぎパッチ適用、一時ファイルの除去、追加済みnotebook（14 C4版・15〜17）の索引反映
+- 対象ファイル・コードcommit：基準 `fcce6a3` からブランチ `codex/research-handoff-20261210` を作成し、[AGENTS.md](../../AGENTS.md)、[README.md](../../README.md)、[docs/research/](.)、[notebooks/README.md](../../notebooks/README.md)、[.gitignore](../../.gitignore) を更新
+- 入力と出典：`research_handoff_20261210/research-handoff.patch`、リポジトリ内commit `78bb0a8` / `fcce6a3`
+- 条件：ドキュメント・構成整理のみ（研究コード・数値処理・実験出力の変更なし）
+- 実施内容：
+  - `git am` で引き継ぎ文書一式をルートおよび `docs/research/` に適用し、重複する一時フォルダ `research_handoff_20261210/` を削除
+  - `notebooks/alpha_rank_lora/17_alpha_lra_rank_lora_qwen_e2e_old.ipynb`（2026-11-29版）を [notebooks/archive/](../../notebooks/archive/17_alpha_lra_rank_lora_qwen_e2e_old.ipynb) へ移動し、`alpha_rank_lora/` を現行版（14〜17）に整理
+  - ルートに残存していた空の未追跡 `peft/` ディレクトリ（pip版 `peft` との名前空間衝突リスク）および追跡済み `.DS_Store` を除去、`.gitignore` に `.venv*/` を追加
+  - [experiment_map.md](experiment_map.md) と [notebooks/README.md](../../notebooks/README.md) に 11_2・13・14（C4版）・15〜17 を反映
+- 実際に行った検証：全markdown相対リンクの実在確認、全41冊のnotebook JSON/Python構文・認証情報パターン検査、`git diff --check` による空白検査
+- 結果・観察：17は2026-12-05再開処理修正版（`17_alpha_lra_rank_lora_qwen_e2e.ipynb`）と2026-11-29旧版の2系統がリポジトリ内に存在することを確認
+- 未検証・未完了：GPU実行、外部Drive上の保存結果（CSV/JSON）とリポジトリ内14〜17コードのハッシュ照合
+- 再利用元と互換性の判断：該当なし（実験未実行）
+- 次の作業：外部保存結果と14〜17コードの照合、実験台帳の作成
