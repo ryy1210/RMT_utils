@@ -1,0 +1,281 @@
+From 8b80367424c87d60321b3f7113ef1d0523c4f5dc Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Thu, 10 Dec 2026 19:03:54 +0900
+Subject: [PATCH] docs: add research context and Codex handoff instructions
+
+---
+ AGENTS.md                       | 37 +++++++++++++++++++++
+ README.md                       |  4 +++
+ docs/research/context.md        | 40 ++++++++++++++++++++++
+ docs/research/experiment_map.md | 38 +++++++++++++++++++++
+ docs/research/handoff.md        | 41 +++++++++++++++++++++++
+ docs/research/status.md         | 59 +++++++++++++++++++++++++++++++++
+ 6 files changed, 219 insertions(+)
+ create mode 100644 AGENTS.md
+ create mode 100644 docs/research/context.md
+ create mode 100644 docs/research/experiment_map.md
+ create mode 100644 docs/research/handoff.md
+ create mode 100644 docs/research/status.md
+
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..6890ac4
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,37 @@
++# Codex / 研究作業の共通指示
++
++このリポジトリは、ニューラルネットワーク重みのスペクトル解析とDE・LRA・pruning・LoRAの研究用コードを管理する。ユーザーへの説明は原則日本語で行う。
++
++## 作業開始時
++1. [研究の背景](docs/research/context.md)と[現状・未完了事項](docs/research/status.md)を読む。日付と出典を確認し、古い観察を現在の結論に置き換えない。
++2. [コード・実験対応表](docs/research/experiment_map.md)から対象を絞り、README.md、対象の実行ガイド、設定セルを読む。
++3. git status と対象差分を確認する。既存の未コミット変更・実験出力を保持する。
++4. 実装、保存結果、論文本文、会話記録を区別する。ファイルがない場合は「未取得」と記録し、存在や完了を推定しない。
++
++## 研究上の約束
++- 数値の引用は元結果と設定を確認する。保存済み結果の再集計と、新しいモデル実行を区別する。
++- DEあり/なしは実削減率・対象行列・評価条件を揃える。H/LH比較では保持rankの差を確認する。
++- LRAの理論的パラメータ削減率、dense実装のメモリ、推論速度は別の指標として扱う。
++- α配分は実際の追加パラメータ総数で比較する。α欠損を黙って0に変換しない。
++- KSはp値ではない。全体KS・bulkKS、BEMA推定分散・分散1のMPを混同しない。
++- 固有値と特異値、正規化の有無を明記する。READMEの規約ではESDのeigsはs²、MP/BEMA/KSではs²/n。
++- 有意差・優位性・一般的な定理を、限られた実験結果から断定しない。
++
++## 実装・実験
++- 公開API・既存結果の列と意味を保つ。変更が必要なら影響と移行方法を示す。
++- legacy/peftをimport経路に追加しない。pip版PEFTを使う。
++- LRA/pruningはモデルをin-place変更する。独立条件は元の状態から開始する。
++- モデルrevision、データrevision/ハッシュ、seed、評価方式、コード版、依存版、GPU、dtypeを記録する。
++- 再利用は実験条件と出自を照合する。ライブラリ差やGPU差を黙って無視しない。互換性未確認の結果は別系列にする。
++- 中断再開時は保存内容と完了状態を検証し、未完了条件だけ実行する。新規結果は元結果を上書きしない。
++- ドキュメント整備や解析依頼だけでGPU全実験を開始しない。実験が依頼された場合はその範囲内で進める。
++- 過去の実験ノートを無条件にRun Allしない。ダウンロード、W&B書込み、切断セル、設定フラグを確認する。
++- コードはGit、モデル重み・入力・結果・checkpointは既存の外部保存先を使用する。認証情報をコミットしない。
++- program_nishikawaはユーザーから対象に指定されない限り、探索・編集対象から除外する。
++
++## 検証と引き継ぎ
++- 文書変更はリンク・参照先・記述の整合性を確認する。
++- Pythonの挙動を変えた場合は対象テストを実行する。共通API・数値処理の変更は環境が整っていれば `python -m pytest -q` で回帰確認する。
++- notebook変更はJSON/nbformatと構文を確認し、静的検査・小規模実行・本番GPU実行を区別して報告する。tools/に対応する検査スクリプトがあれば利用する。
++- 作業終了時に変更内容、実際の検証、未検証範囲を報告する。研究状態が変わったらdocs/research/status.mdを出典付きで更新する。
++- [引き継ぎ手順](docs/research/handoff.md)の記録形式を使用する。会話履歴を次のCodexが知っているとは仮定しない。
+diff --git a/README.md b/README.md
+index f3bf382..7c6efb3 100644
+--- a/README.md
++++ b/README.md
+@@ -1,5 +1,9 @@
+ # RMT_utils
+ 
++## Codexへの研究引き継ぎ
++
++共通の作業規則は[AGENTS.md](AGENTS.md)にまとめています。[研究背景](docs/research/context.md)、[現状と未完了事項](docs/research/status.md)、[コード・実験対応表](docs/research/experiment_map.md)、[引き継ぎ手順](docs/research/handoff.md)を参照してください。文書には確認日と出典を付け、保存結果の観察と未検証の計画を区別しています。
++
+ 学習済みニューラルネットワークの重み行列をランダム行列理論（RMT）で解析し、低ランク近似（LRA）・pruning・LoRAによる回復を実験するための関数集です。主な利用先はColabのLlama-3.2-3BとGemma-3-4Bの実験ノートです。
+ 
+ 2026-09-19の修正は、コミット`2959f275bd21a2e0e631a12b693ccb5f15c75f78`を基にしています。変更箇所には日本語の`# 修正:`、`# 高速化:`コメントを置いています。詳細は[変更記録](CHANGES.md)を参照してください。
+diff --git a/docs/research/context.md b/docs/research/context.md
+new file mode 100644
+index 0000000..99ec6cd
+--- /dev/null
++++ b/docs/research/context.md
+@@ -0,0 +1,40 @@
++# 研究背景と解釈上の注意
++
++更新日：2026-12-10（JST）
++
++## 目的
++Transformer/LLMの学習済み重み行列をランダム行列理論で分析し、異分散補正とスペクトル形状が低ランク近似・圧縮後の性能にどう関係するかを調べる。
++
++## 三つの研究軸
++| 軸 | 問い | 解釈上の注意 |
++|---|---|---|
++| Dyson Equalizer（DE）とLRA | 異分散補正、KS等による行列選択、同削減率での性能差、小さい特異値を操作したときの影響 | モジュール・モデル・評価条件による違いを残す |
++| HTSR | ViT小モデルの学習中ESD、α-pruning/α-decayの追加検証 | 過去ログと現行コード修正後の結果を区別する |
++| Alpha-rank LoRA | 重み行列ごとのHTSR αに応じたrank配分 | 配分の優位性は未確立。一律配分・追加パラメータ予算との対照が必要 |
++
++Alpha-rank LoRAはαの大/小双方を重視する方向と一律配分を比較する試行。線形配分を基本とし、βの符号とrankの増減対応は各コードで確認する。HTSRのαとLoRAスケーリングのlora_alphaは別物。
++
++## DE / スペクトルの説明
++- DEを一般の異分散ノイズへの手法として説明する。Var(E_ij)=a_i b_jは限定した合成モデルであり、一般性をその仮定に限定しない。
++- SGDとAdamWの違いは異分散性を考える動機として扱う。「SGDなら常に等分散、AdamWなら常に異分散」と断定しない。
++- 正規化行列は D_x^(-1/2) W D_y^(-1/2)。ノイズに関するMP極限の説明には仮定・スケーリングを伴わせ、任意の学習済み重み全体が無条件にMP分布になると書かない。
++- 特異値とGram行列固有値を混同しない。MPの縦横比、分散、正規化、ゼロ固有値の扱いを確認する。
++- 小特異値の削除によるPPL変化と「推論能力」の一般的な変化を同一視しない。Staats 2025の正確な書誌・設定は原資料で確認する。
++- 合成行列による検証は機構・数値処理を調べる補足。実LLMでの有効性の代用にはしない。
++
++## 論文・発表の方針
++12月5日改訂稿READMEおよび改訂ログで確認した章順：
++1. はじめに
++2. 基礎事項
++3. HTSRに基づくスペクトル形状の分析と実験的検証
++4. 異分散補正による重み行列のスペクトル解析
++5. おわりに、今後の課題
++
++以前の会話ではDEが第3章、HTSRが第4章だったが、改訂稿では交換済み。
++Alpha-rank LoRAはHTSR章の一部として扱う方針。発表ではHTSR章を含めず、DE/LRAを中心に、IBISポスターと更新後プレプリント・卒論の結果を使うというユーザー方針を引き継ぐ。
++
++発表資料の方針：簡潔なタイトル、block中心、モジュール間の離散比較は表、重要値を太字、同削減率比較、小特異値の話、LRA+DEの流れを明示。12月7日スライドREADMEでは2027年1月9日発表、本文15枚・参考文献4枚・補足6枚。持ち時間15分＋質疑5分は会話由来。
++
++## 出典の扱い
++本ファイルはリポジトリREADME、12月5日改訂稿のREADME/改訂ログ、12月7日スライドREADME、ユーザーとの過去の会話要約を統合したもの。元論文の理論や全実験を今回再検証したものではない。
++数値は[status.md](status.md)の出典まで遡る。最新の一次結果・改訂稿を優先し、古いポスターやゼミ資料の数値で上書きしない。
+diff --git a/docs/research/experiment_map.md b/docs/research/experiment_map.md
+new file mode 100644
+index 0000000..9c915b4
+--- /dev/null
++++ b/docs/research/experiment_map.md
+@@ -0,0 +1,38 @@
++# コードと実験の対応
++
++確認日：2026-12-10、対象main commit：07dc42e85cd89813f34fe3b213702ed11aac1d0e。
++
++## 共通処理
++| ファイル | 役割 |
++|---|---|
++| [funcs1.py](../../funcs1.py) | ESD、α、DE、BEMA、LRA、MP関連 |
++| [bulk_diagnostics.py](../../bulk_diagnostics.py) | bulkKS診断・保存 |
++| [evaluater.py](../../evaluater.py) / [data_utils.py](../../data_utils.py) | PPL・データ処理 |
++| [prune_utils.py](../../prune_utils.py) | LLM/ViT pruning |
++| [LoRA.py](../../LoRA.py) | 独立した学習ヘルパー。notebook内学習と設定が異なる |
++| [tests](../../tests/) / [tools](../../tools/) | 回帰テスト・notebook検査・runner |
++
++## 実験系列
++| 番号 | リポジトリ上の入口 | 用途・状態 |
++|---|---|---|
++| 02〜05 | [bulk_production](../../notebooks/bulk_production/) | 全行列スペクトルとKS、保存結果の可視化 |
++| 06 | [06_low_ks_lra_finetune.ipynb](../../notebooks/06_low_ks_lra_finetune.ipynb) | KS選択LRAとLoRA |
++| 07 | [07_de_synthetic_lower_edge.ipynb](../../notebooks/07_de_synthetic_lower_edge.ipynb) | 異分散・下側外れ値の合成実験 |
++| 08 | [08_de_lra_controlled_experiments.ipynb](../../notebooks/08_de_lra_controlled_experiments.ipynb) | 削減量を統制したDE/LRA |
++| 08_2 | [08_2_de_lra_all_single_bulk_order.ipynb](../../notebooks/08_2_de_lra_all_single_bulk_order.ipynb) | 全行列の単独LRAとbulkKS順序 |
++| 09 | [09_de_two_edge_lra.ipynb](../../notebooks/09_de_two_edge_lra.ipynb) | H/LH・同rank対照 |
++| 09_2 / 09_3 | [09_2](../../notebooks/09_2_de_two_edge_module_all.ipynb) / [09_3](../../notebooks/09_3_llama_main_analysis.ipynb) | モジュール全層処理 / Llama結果分析 |
++| 10 | [10_bulkks_ppl_association.ipynb](../../notebooks/10_bulkks_ppl_association.ipynb) | KS変化とPPLの関連 |
++| 11 | [11_de_decile_module_pruning.ipynb](../../notebooks/11_de_decile_module_pruning.ipynb) | 特異値10群削除 |
++| 11_1 / 11_2 | [11_1](../../notebooks/11_1_gemma_qk_ppl_settings_grid.ipynb) / [11_2](../../notebooks/11_2_staats_sliding_decile_ppl.ipynb) | 評価設定グリッド / sliding decile |
++| 12 | [12_de_decile_finetune_order.ipynb](../../notebooks/12_de_decile_finetune_order.ipynb) | 削除・学習の順序 |
++| 13 | [13_paper_ppl_2048_bos.ipynb](../../notebooks/13_paper_ppl_2048_bos.ipynb) | PPL評価設定の共通化 |
++| 14 | [14_alpha_rank_lora.ipynb](../../notebooks/alpha_rank_lora/14_alpha_rank_lora.ipynb) | 初期Alpha-rank LoRA |
++| 15〜17 | mainに該当notebookなし | 会話・外部保存資料に存在する系列。コード取得・同定が必要 |
++
++「コードがある」「保存結果がある」「現在のコードで再現した」は別の状態。
++notebooks/README.mdの過去の「本番未実行」と、外部資料の後日の結果が異なる場合は、コード版・実行日・保存先の対応を調べる。
++
++## 外部データ
++既存ガイドでは入力はMyDrive/TUS/hashiguchi/data、結果は既存Drive/W&B。RMT_DATA_DIR/RMT_OUTPUT_DIRやnotebookのDATA_ROOT等を実環境で確認する。
++Gitにモデル・結果がないことを実験未実施と解釈しない。一方、過去の「完了」発言だけで現在の保存物が揃っているとも判断しない。
+diff --git a/docs/research/handoff.md b/docs/research/handoff.md
+new file mode 100644
+index 0000000..85b47ef
+--- /dev/null
++++ b/docs/research/handoff.md
+@@ -0,0 +1,41 @@
++# Codexへの引き継ぎと更新方法
++
++## 使い始める
++この文書とAGENTS.mdが含まれるブランチをCodexの作業対象にする。mainへ反映するまではmainのみを開いてもこの文書群は存在しない。
++
++最初の依頼例：
++
++> AGENTS.mdとdocs/research/context.md、status.md、experiment_map.mdを読み、今回の対象ファイルと未確認事項を把握してください。その後、［具体的な作業］を進めてください。結果の再集計と新規実験は区別してください。
++
++AGENTS.mdは短い共通ルール、context.mdは研究背景、status.mdは更新する進捗、experiment_map.mdは実体への対応表として使う。研究履歴全体を毎回AGENTS.mdに増やさない。
++
++## 外部資料を扱う
++- ChatGPTの会話・Drive接続・この作業環境のファイルは、別のCodex環境へ自動で引き継がれるとは限らない。
++- 必要な外部コード・CSV・設定JSONを取得したら、その実パス、revision/ハッシュと元資料を記録する。
++- 私的なログや認証情報は公開リポジトリへ追加しない。研究内容の公開範囲はユーザーの指示に従う。
++- 未取得ファイルを参照する作業は、取得するか不足を報告する。数値を推測して補わない。
++
++## 作業終了時の記録
++status.mdの該当状態を更新し、必要なら日付付きの作業記録を追加する。
++
++```markdown
++### YYYY-MM-DD 作業名
++- 目的：
++- 対象ファイル・コードcommit：
++- 入力と出典（保存先、revision/ハッシュ）：
++- 条件（モデル、データ、seed、評価方法、環境）：
++- 実施内容：
++- 実際に行った検証：
++- 結果・観察（対象条件と件数を限定）：
++- 未検証・未完了：
++- 再利用元と互換性の判断：
++- 次の作業：
++```
++
++## 実験台帳に必要な項目
++run ID、状態（計画/実行中/完了/失敗/未取得）、コードcommit、元run、モデル・データrevision、seed、対象行列、DE有無、保持rank、目標/実削減率、LoRA追加パラメータ数、α計算方式、β、評価設定、環境、結果パスを記録する。
++未実行値は空欄または明示的な未実行とし、0で埋めない。途中結果を完了と数えない。
++
++## 初回整備の範囲
++2026-12-10：既存README、ファイル一覧、手元の改訂稿ログ等を照合して引き継ぎ文書を作成。
++既存の研究コード・実験設定は変更していない。GPU実験、数値の再集計、15〜17のコード移管はこの整備の範囲外。
+diff --git a/docs/research/status.md b/docs/research/status.md
+new file mode 100644
+index 0000000..4694727
+--- /dev/null
++++ b/docs/research/status.md
+@@ -0,0 +1,59 @@
++# 研究の現状と未完了事項
++
++更新日：2026-12-10（JST）。この日付は引き継ぎ文書の作成日であり、実験実行日ではない。
++
++## 根拠の区分
++- **リポジトリ確認**：mainのcommit `07dc42e85cd89813f34fe3b213702ed11aac1d0e` のファイル一覧・README・実行ガイドを確認。
++- **保存資料確認**：既存の卒論・スライド成果物の下記ファイルを読んだ。数値の元CSVからの再集計は今回未実施。
++- **会話由来**：過去のユーザー指示・経緯。実行完了の証拠としては扱わない。
++
++## 保存資料が記録する状態
++| 項目 | 12月5日改訂ログの記載 | 残件・制約 |
++|---|---|---|
++| C4評価 | Llama主CSV187件＋別対照の非重複3件＝190件完了 | Gemma、Llama任意full KS4件、09/12等のC4拡張は未完了 |
++| notebook09 | MAIN153行を51組に対応付け | HとLHは一般に同rankでない。下側保持とrank増加を分離する |
++| notebook17 | 保存済み50条件＝再利用26＋新規系列24 | 環境A/Bを区別。残り条件は未完了 |
++| notebook17の0.5%削減 | 環境Bで18条件が揃う | PPLと生成指標で一貫した配分優位性なし。1%削減は途中 |
++| ViT pruning | 過去ログを利用 | 現行コード修正後の再実行ではない。cacheと実測削減率に制約 |
++
++同ログではLHが同rankの上位保持より良かった条件をDEなし4/26、あり2/25と記録している。これはログの転記であり、新たな統計検証ではない。
++C4共通50行列ではDEによる悪化軽減、未圧縮LoRAはWikiText-2で改善・C4で悪化と記録されている。適応と圧縮回復を区別し、一般的な優位性を主張しない。
++
++## notebook17の保存設定
++`nb17_common.json`で確認した値：
++- model：Qwen/Qwen2.5-0.5B、revision：060db6499f32faf8b98477b0a26969ef7d8b9987
++- max_length=256、completion+EOSのみのtoken加重loss、adapter未mergeで評価。
++- greedy生成、generation_limit=200、max_new_tokens=128。
++- α：log_esd_peak_hill_v1、bins=100、min_tail=50。
++- LRA：preDE BEMA由来の共通rank境界、元のα昇順で全体選択。α欠損はLRA対象外。
++- 最終行列は目標に合わせた部分削減。分母は元モデルの重複を除いたパラメータ数。dense再構成。
++- LoRA配分のαはLRA前の元重み由来。
++
++このJSON一つが全50条件の実行環境を代表するとは限らない。比較時は各runの環境・再利用元を確認する。記録されたGPU/dtypeの組合せはログ上の値であり、動作保証ではない。
++
++## 会話から引き継ぐ実験履歴
++- 14：β=[-0.8,-0.5,0,0.5,0.8]、seed=42等の試行。β差・LoRA効果が小さく、小型タスクへ移行した経緯がある。現行コードの既定値として固定しない。
++- 15：小型モデルでUNIFORMを先に検証し、その後ALLOCATION。αの一部欠損と中断後の結果保存が論点。
++- 16：15と同条件で全体α配分、rank=2,4。同seedの既存uniformを重複実行しない方針。
++- 17：LRAとAlpha-rank LoRAの統合。計画削減率は0.0025, 0.005, 0.01, 0.05, 0.1, 0.2、DEあり/なしとβの正・零・負を比較。13圧縮設定・78学習runという過去表示は計画数であって完了数ではない。
++- 圧縮率0・DE=False・対象行列0は通常は未圧縮対照を表すが、具体的なログの意味はそのコードで確認する。
++
++## 次の作業の候補
++以下は引き継ぎ候補であり、この文書だけを根拠に自動実行しない。
++1. 外部にある15〜17の最新版コードと結果を対応づけ、ハッシュ・出自・環境別の実験台帳を作る。
++2. 17の保存済み条件と計画条件を照合して未完了一覧を確定する。
++3. C4未完了条件の優先順位を、最新の論文/発表方針に照らして決める。
++4. ViTの過去結果と修正後コードの差分を整理する。
++5. 新たな結果が出たら本文・図表と本ファイルを出典付きで更新する。
++
++## 確認した資料
++| 資料識別名 | 確認内容 | 別のCodexでの入手 |
++|---|---|---|
++| RMT_utils README.md / notebooks/README.md / docs/notebook_execution.md | API、計算規約、ノート一覧、実行制約 | このリポジトリ |
++| thesis_20261205/README.md | 章順、保存結果と未完了条件 | 外部の卒論改訂稿。Gitには同梱していない |
++| thesis_20261205/REVISION_LOG_20261205.md | 上記件数・比較の観察・残件 | 同上 |
++| thesis_20261205/data/revision1205/nb17_common.json | 17の保存設定 | 同上 |
++| graduation_slides_revision2_20261207/README.md | 発表日・構成 | 外部の発表資料 |
++| 過去の会話要約 | 方針、15/16の経緯、実験計画 | この文書に必要部分を転記。独立検証なし |
++
++外部資料の探索先として会話で示された場所はDriveのTUS/卒論関連、TUS/卒論発表、hashiguchi/codes/prog_own。これらの最新Drive ID・最新版との一致は今回未確認。以前の作業環境の絶対パスを別マシンで有効だと仮定しない。
+-- 
+2.56.1
+
